@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EduAdapt | Aprendizaje adaptativo</title>
+  <style>
+    :root{
+      --bg:#f4f8ff;
+      --card:#ffffff;
+      --ink:#14213d;
+      --muted:#667085;
+      --primary:#2563eb;
+      --primary-dark:#173fae;
+      --teal:#0f9d8a;
+      --purple:#7c3aed;
+      --red:#e84d6f;
+      --orange:#f59e0b;
+      --line:#d9e2f1;
+      --shadow:0 18px 45px rgba(28, 55, 111, .12);
+      --soft-blue:#eaf2ff;
+      --soft-teal:#e8fbf8;
+      --soft-purple:#f2edff;
+      --soft-red:#fff0f3;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{
+      margin:0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color:var(--ink);
+      background:
+        radial-gradient(circle at 80% -10%, #dcecff 0, transparent 28rem),
+        radial-gradient(circle at 0% 30%, #eff8ff 0, transparent 30rem),
+        var(--bg);
+      min-height:100vh;
+    }
+    .app{display:grid;grid-template-columns:272px 1fr;min-height:100vh}
+    .sidebar{
+      position:sticky;top:0;height:100vh;
+      padding:24px 16px;
+      color:#fff;
+      background:linear-gradient(180deg,#123679 0%,#102354 100%);
+      display:flex;flex-direction:column;gap:26px;
+      box-shadow:8px 0 30px rgba(20,33,61,.08);
+      z-index:10;
+    }
+    .brand{display:flex;align-items:center;gap:12px;padding:8px 10px 6px}
+    .logo{
+      width:44px;height:44px;border-radius:15px;display:grid;place-items:center;
+      background:linear-gradient(145deg,#5e99ff,#3b63e6);
+      box-shadow:0 8px 16px rgba(0,0,0,.18);
+      font-size:22px;
+    }
+    .brand h1{font-size:20px;line-height:1;margin:0;letter-spacing:.1px}
+    .brand small{display:block;color:#bcd1ff;margin-top:5px;font-size:11px}
+    .nav{display:grid;gap:8px}
+    .nav button{
+      background:transparent;border:0;color:#cfe0ff;padding:12px 13px;
+      border-radius:12px;font:inherit;font-weight:600;cursor:pointer;text-align:left;
+      display:flex;align-items:center;gap:11px;transition:.2s;
+    }
+    .nav button:hover,.nav button.active{background:rgba(255,255,255,.13);color:#fff}
+    .nav .nicon{width:22px;text-align:center}
+    .sidebar-bottom{
+      margin-top:auto;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.08);
+      border-radius:16px;padding:14px;font-size:12px;color:#d8e6ff;line-height:1.45;
+    }
+    .sidebar-bottom strong{display:block;color:#fff;margin-bottom:4px}
+    main{padding:32px 38px 44px;overflow:hidden}
+    .topbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:26px}
+    .welcome small{color:var(--muted);font-weight:600}
+    .welcome h2{margin:4px 0 0;font-size:28px;letter-spacing:-.6px}
+    .user-chip{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:9px 12px;box-shadow:0 4px 12px rgba(20,33,61,.05)}
+    .avatar{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:#fff;font-weight:800;background:linear-gradient(145deg,#2563eb,#7c3aed)}
+    .user-chip b{font-size:13px;display:block}.user-chip span{font-size:11px;color:var(--muted)}
+    .view{display:none;animation:fade .25s ease}
+    .view.active{display:block}
+    @keyframes fade{from{opacity:.2;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+    .hero{
+      position:relative;overflow:hidden;border-radius:26px;padding:30px 34px;
+      min-height:220px;background:linear-gradient(120deg,#153982,#2966db 65%,#5b55d7);
+      color:#fff;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:space-between;gap:24px
+    }
+    .hero:before,.hero:after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.09)}
+    .hero:before{width:360px;height:360px;right:-150px;top:-210px}
+    .hero:after{width:230px;height:230px;right:190px;bottom:-185px}
+    .hero-text{position:relative;z-index:1;max-width:680px}
+    .eyebrow{font-size:12px;text-transform:uppercase;letter-spacing:1.5px;color:#b9d0ff;font-weight:800}
+    .hero h3{font-size:34px;line-height:1.1;margin:8px 0 12px;letter-spacing:-.9px}
+    .hero p{margin:0;color:#e8f0ff;max-width:650px;line-height:1.55;font-size:15px}
+    .hero-tags{display:flex;flex-wrap:wrap;gap:9px;margin-top:17px}
+    .hero-tags span{font-size:12px;border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.11);padding:7px 10px;border-radius:999px}
+    .hero-art{position:relative;z-index:1;min-width:245px;height:172px}
+    .orb{position:absolute;border-radius:50%;background:rgba(255,255,255,.13);filter:blur(.2px)}
+    .orb.o1{width:70px;height:70px;right:10px;top:5px}.orb.o2{width:28px;height:28px;left:10px;bottom:9px}
+    .student-card{position:absolute;right:8px;bottom:6px;width:210px;padding:16px;border-radius:20px;background:rgba(255,255,255,.96);box-shadow:0 14px 28px rgba(1,22,67,.25);color:var(--ink)}
+    .student-card .head{display:flex;align-items:center;gap:11px}.student-card .head .mini-avatar{width:35px;height:35px;border-radius:11px;background:#dceaff;display:grid;place-items:center;color:#265ad6}
+    .student-card h4{margin:0;font-size:13px}.student-card p{font-size:11px;margin:3px 0 0;color:var(--muted)}
+    .bars{display:grid;gap:8px;margin-top:15px}.bar{height:7px;background:#e8edf7;border-radius:9px;overflow:hidden}.bar span{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,#3477ee,#11a68d)}
+    .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:18px 0}
+    .stat-card,.panel,.tree-card,.quiz-card,.topic-card{background:var(--card);border:1px solid var(--line);border-radius:19px;box-shadow:0 8px 24px rgba(20,33,61,.045)}
+    .stat-card{padding:18px}
+    .stat-row{display:flex;justify-content:space-between;gap:10px;align-items:start}
+    .stat-icon{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;background:var(--soft-blue);color:var(--primary);font-size:18px}
+    .stat-card:nth-child(2) .stat-icon{background:var(--soft-teal);color:var(--teal)}
+    .stat-card:nth-child(3) .stat-icon{background:var(--soft-purple);color:var(--purple)}
+    .stat-card:nth-child(4) .stat-icon{background:#fff7e7;color:var(--orange)}
+    .stat-card small{color:var(--muted);display:block;margin-top:14px;font-weight:600}
+    .stat-card strong{display:block;font-size:23px;margin-top:3px;letter-spacing:-.4px}
+    .progress-track{height:6px;background:#edf1f7;border-radius:99px;margin-top:10px;overflow:hidden}.progress-track span{display:block;height:100%;background:var(--primary);border-radius:99px}
+    .section-head{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:28px 0 13px}
+    .section-head h3{font-size:19px;margin:0}.section-head p{margin:3px 0 0;font-size:12px;color:var(--muted)}
+    .pill{border:0;background:var(--soft-blue);color:var(--primary);padding:8px 11px;border-radius:999px;font-size:12px;font-weight:800}
+    .dashboard-grid{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+    .panel{padding:22px}
+    .recommendation{background:linear-gradient(135deg,#eef5ff,#f7fbff);border-color:#cfe0ff;position:relative;overflow:hidden}
+    .recommendation:after{content:"✦";position:absolute;right:20px;top:4px;font-size:68px;color:#b7d3ff;opacity:.42}
+    .recommendation h4{margin:0 0 7px;font-size:18px}.recommendation p{color:var(--muted);line-height:1.55;font-size:14px;max-width:600px;margin:0}
+    .recommendation .rec-box{margin-top:14px;display:flex;align-items:center;gap:11px;background:#fff;border:1px solid #dce8fb;border-radius:15px;padding:12px}
+    .rec-badge{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:#e9f2ff}
+    .rec-box small{display:block;color:var(--muted);font-size:11px}.rec-box b{font-size:13px}
+    .path-list{display:grid;gap:10px}
+    .path-step{display:flex;align-items:center;gap:10px;font-size:13px}
+    .path-step .num{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;background:#eaf2ff;color:var(--primary)}
+    .path-step:not(:last-child):after{content:"";height:10px;width:2px;background:#dbe7fb;position:absolute;margin-left:13px;margin-top:37px}
+    .path-step{position:relative}
+    .path-step b{font-size:13px}.path-step span{font-size:11px;color:var(--muted);margin-left:auto}
+    .topic-row{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .topic-card{padding:16px}.topic-card .top{display:flex;justify-content:space-between;gap:8px;align-items:center}.topic-card h4{margin:12px 0 4px;font-size:14px}.topic-card p{font-size:11px;margin:0;color:var(--muted)}.status{font-size:10px;font-weight:800;padding:5px 8px;border-radius:999px}.status.high{color:#b4233c;background:#ffe5eb}.status.medium{color:#9a6300;background:#fff0cf}.status.ok{color:#087767;background:#daf9f2}
+    .quiz-layout{display:grid;grid-template-columns:1.15fr .85fr;gap:18px}
+    .quiz-card{padding:24px}
+    .quiz-card h3{margin:0;font-size:20px}.quiz-card .intro{color:var(--muted);font-size:13px;margin:7px 0 20px}
+    .question-meta{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}.tag{font-size:11px;background:var(--soft-purple);color:var(--purple);font-weight:800;padding:6px 9px;border-radius:999px}.q-count{color:var(--muted);font-size:12px;font-weight:700}
+    .question{font-size:20px;line-height:1.34;margin:10px 0 17px;font-weight:750;letter-spacing:-.3px}
+    .answers{display:grid;gap:10px}.answer{width:100%;padding:13px 14px;border-radius:12px;border:1px solid #dfe7f4;background:#fff;text-align:left;font:inherit;color:var(--ink);cursor:pointer;transition:.16s}.answer:hover{border-color:#8fb3ff;background:#f7faff;transform:translateY(-1px)}.answer.correct{border-color:#16a385;background:#e7fbf7}.answer.wrong{border-color:#f18aa0;background:#fff2f5}.answer:disabled{cursor:default}
+    .quiz-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:17px}
+    .feedback{font-size:13px;font-weight:700;min-height:19px}.feedback.good{color:#078673}.feedback.bad{color:#c43152}
+    .primary-btn,.ghost-btn{border:0;border-radius:11px;padding:11px 14px;font:inherit;font-weight:800;cursor:pointer;transition:.18s}.primary-btn{background:var(--primary);color:#fff;box-shadow:0 7px 16px rgba(37,99,235,.22)}.primary-btn:hover{background:#1a51c4;transform:translateY(-1px)}.primary-btn:disabled{background:#b5c4e7;cursor:not-allowed;box-shadow:none}.ghost-btn{background:#eef4ff;color:var(--primary)}.ghost-btn:hover{background:#dfebff}
+    .side-stack{display:grid;gap:18px}.mini-panel{background:#fff;border:1px solid var(--line);box-shadow:0 8px 24px rgba(20,33,61,.045);border-radius:19px;padding:19px}.mini-panel h4{margin:0 0 12px;font-size:15px}.topic-progress{display:grid;gap:12px}.topic-line{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;font-size:12px;font-weight:700}.topic-line small{grid-column:1/-1;color:var(--muted);font-size:11px}.topic-line .mini-track{grid-column:1/-1;height:7px;background:#edf1f7;border-radius:99px;overflow:hidden}.topic-line .mini-track span{height:100%;display:block;background:linear-gradient(90deg,#4d7bef,#0fa68b);border-radius:99px}
+    .logic-steps{display:grid;gap:9px}.logic-step{display:flex;gap:10px;align-items:center;font-size:12px;color:#35415b}.logic-step i{font-style:normal;width:25px;height:25px;border-radius:9px;background:var(--soft-blue);color:var(--primary);display:grid;place-items:center;font-weight:900;font-size:11px}
+    .tree-toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:17px}.tree-tab{border:1px solid var(--line);background:#fff;padding:9px 12px;border-radius:11px;font:inherit;font-size:12px;font-weight:800;color:#516077;cursor:pointer}.tree-tab.active{border-color:#7ba7ff;color:var(--primary);background:#eff5ff}.tree-tab.redblack.active{color:#7c3aed;background:#f5f0ff;border-color:#bda6ff}
+    .tree-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px}.tree-card{padding:22px;min-height:510px}.tree-title{display:flex;justify-content:space-between;align-items:start;gap:12px}.tree-title h3{margin:0;font-size:21px}.tree-title p{margin:6px 0 0;font-size:13px;color:var(--muted);line-height:1.45}.tree-meta{font-size:11px;padding:7px 9px;background:var(--soft-blue);border-radius:9px;color:var(--primary);font-weight:800;white-space:nowrap}
+    .svg-wrap{margin-top:15px;background:linear-gradient(180deg,#f9fbff,#f1f6ff);border:1px dashed #ceddf7;border-radius:18px;padding:8px;min-height:330px;display:grid;place-items:center;overflow:auto}.tree-svg{width:100%;min-width:620px;height:315px}.edge{stroke:#9eb5d7;stroke-width:2.4;stroke-linecap:round}.edge.active{stroke:#ef9b24;stroke-width:4}.node circle{fill:#fff;stroke:#3973db;stroke-width:3;filter:drop-shadow(0 5px 8px rgba(39,88,180,.16))}.node text{font-size:13px;font-weight:850;fill:#173663;dominant-baseline:middle;text-anchor:middle}.node.active circle{fill:#fff4da;stroke:#f49b19;stroke-width:4}.node.red circle{fill:#e84d6f;stroke:#cc3857}.node.black circle{fill:#1e293b;stroke:#111827}.node.red text,.node.black text{fill:#fff}.legend{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:11px;color:var(--muted);margin:8px 0 0}.legend span{display:flex;align-items:center;gap:5px}.dot{width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #3973db}.dot.black{background:#1e293b;border-color:#1e293b}.dot.red{background:#e84d6f;border-color:#e84d6f}.dot.gold{background:#fff4da;border-color:#f49b19}
+    .traversal-box{margin-top:15px;background:#fff;border:1px solid #dce6f4;border-radius:14px;padding:12px}.traversal-box b{display:block;font-size:12px;margin-bottom:7px}.sequence{display:flex;gap:7px;flex-wrap:wrap;min-height:31px}.seq-node{font-size:11px;font-weight:800;background:#eef4ff;color:#255cc6;border-radius:8px;padding:7px 9px;animation:pop .25s ease}.seq-node.bfs{background:#e6fbf7;color:#0b8878}.seq-node.rn{background:#f3edff;color:#7846d3}@keyframes pop{from{opacity:0;transform:scale(.75)}to{opacity:1;transform:scale(1)}}
+    .tree-side{display:grid;gap:15px}.tree-side .mini-panel{padding:18px}.feature-list{display:grid;gap:11px}.feature-list div{display:flex;align-items:flex-start;gap:9px;color:#475467;font-size:12px;line-height:1.4}.check{width:20px;height:20px;border-radius:7px;background:#e8fbf8;color:#0e8d7b;display:grid;place-items:center;flex:none;font-size:12px;font-weight:900}.callout{border-radius:16px;padding:16px;background:linear-gradient(135deg,#ecf3ff,#f4f8ff);border:1px solid #cfdef6}.callout h4{margin:0 0 6px;font-size:14px}.callout p{margin:0;color:#56637a;font-size:12px;line-height:1.45}.tree-actions{display:flex;gap:9px;flex-wrap:wrap}.tree-actions button{font-size:12px}
+    .about-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}.about-card{padding:24px}.about-card h3{margin:0 0 9px}.about-card p{font-size:13px;line-height:1.58;color:var(--muted);margin:0}.flow{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:22px}.flow-item{flex:1;text-align:center;font-size:11px;color:#4d5a72;font-weight:700}.flow-icon{width:45px;height:45px;border-radius:14px;background:var(--soft-blue);color:var(--primary);margin:0 auto 8px;display:grid;place-items:center;font-size:19px}.arrow{color:#8eabdd;font-weight:900;font-size:18px}
+    .code-block{background:#112655;color:#d9e8ff;border-radius:15px;padding:18px;font-family:ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;font-size:12px;line-height:1.65;overflow:auto;margin-top:15px}.code-block .key{color:#8bc4ff}.code-block .val{color:#99f6e4}.code-block .com{color:#8099c3}
+    @media(max-width:1080px){.app{grid-template-columns:1fr}.sidebar{position:relative;height:auto;flex-direction:row;flex-wrap:wrap;padding:14px}.nav{display:flex;gap:4px;flex-wrap:wrap}.nav button{padding:9px}.sidebar-bottom{display:none}.brand{margin-right:auto}.sidebar .brand small{display:none}.stats-grid{grid-template-columns:repeat(2,1fr)}.dashboard-grid,.quiz-layout,.tree-grid,.about-grid{grid-template-columns:1fr}.tree-grid{gap:16px}main{padding:25px 20px}.hero-art{display:none}}
+    @media(max-width:660px){.stats-grid,.topic-row{grid-template-columns:1fr}.topbar{align-items:flex-start}.hero{padding:25px}.hero h3{font-size:28px}.tree-card{padding:16px}.tree-svg{min-width:590px}.question{font-size:18px}.sidebar{gap:10px}.nav button{font-size:12px}.nav .nicon{display:none}.welcome h2{font-size:22px}}
+
+    /* Catálogo de preguntas: los ID son las mismas claves del árbol */
+    .catalog-panel{background:#fff;border:1px solid var(--line);border-radius:19px;box-shadow:0 8px 24px rgba(20,33,61,.045);padding:20px;margin:0 0 18px}
+    .catalog-head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:14px}
+    .catalog-head h4{margin:0;font-size:16px}.catalog-head p{margin:4px 0 0;color:var(--muted);font-size:12px;line-height:1.45}
+    .catalog-note{margin:12px 0 0;padding:10px 12px;border-radius:12px;background:#eff5ff;color:#33588e;font-size:12px;line-height:1.45}
+    .catalog-table-wrap{overflow:auto;border:1px solid #dbe4f5;border-radius:13px}
+    .catalog-table{width:100%;border-collapse:collapse;min-width:780px;font-size:12px}
+    .catalog-table th{background:#f2f6ff;color:#61708c;text-align:left;padding:11px 12px;font-size:10px;letter-spacing:.7px;text-transform:uppercase}
+    .catalog-table td{padding:11px 12px;border-top:1px solid #e4eaf5;color:#43516a}
+    .catalog-table tr{cursor:pointer;transition:.16s}.catalog-table tbody tr:hover{background:#f7faff}
+    .catalog-id{font-weight:900;color:var(--primary);font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .difficulty{display:inline-block;font-size:10px;font-weight:800;padding:5px 8px;border-radius:999px;background:#edf4ff;color:#3264c4}
+    .difficulty.inter{background:#f2edff;color:#7049ca}.difficulty.advanced{background:#fff0f3;color:#c13757}
+    .tree-search{display:flex;gap:8px;align-items:center;margin:14px 0 0;flex-wrap:wrap}
+    .tree-search label{font-size:12px;font-weight:800;color:#43516a}
+    .tree-search input{width:120px;padding:9px 10px;border:1px solid #ccd9ef;border-radius:10px;font:inherit;color:var(--ink);outline:none}
+    .tree-search input:focus{border-color:#6b9cff;box-shadow:0 0 0 3px rgba(37,99,235,.11)}
+    .tree-search button{font-size:12px;padding:9px 12px}
+    .tree-node-detail{margin-top:12px;min-height:44px;padding:11px 13px;border-radius:12px;background:#f5f8ff;border:1px solid #dbe6f9;color:#53627c;font-size:12px;display:flex;align-items:center;gap:8px;line-height:1.4}
+    .tree-node-detail .id-mark{display:inline-grid;place-items:center;min-width:37px;height:25px;padding:0 7px;border-radius:8px;background:#e3eeff;color:#225ac7;font-weight:900;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}
+    .tree-node-detail b{color:#213b67}
+    .tree-node-detail small{color:#75839a}
+    .node{cursor:pointer}.node:hover circle{stroke-width:4.5}
+
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="logo">✦</div>
+        <div><h1>EduAdapt</h1><small>Aprendizaje adaptativo</small></div>
+      </div>
+
+      <nav class="nav">
+        <button class="active" data-view="inicio"><span class="nicon">⌂</span>Inicio</button>
+        <button data-view="quiz"><span class="nicon">✎</span>Mini quiz</button>
+        <button data-view="arboles"><span class="nicon">⌘</span>Laboratorio de árboles</button>
+        <button data-view="proyecto"><span class="nicon">◫</span>Cómo funciona</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <strong>Proyecto académico</strong>
+        Sistema de recomendación adaptativa basado en rendimiento, estructuras no lineales y recorridos.
+      </div>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div class="welcome">
+          <small>Panel de aprendizaje</small>
+          <h2>Hola, estudiante 👋</h2>
+        </div>
+        <div class="user-chip">
+          <div class="avatar">WR</div>
+          <div><b>Wilmer R.</b><span>Modo demostración</span></div>
+        </div>
+      </header>
+
+      <section id="inicio" class="view active">
+        <div class="hero">
+          <div class="hero-text">
+            <div class="eyebrow">Proyecto: EduAdapt</div>
+            <h3>Un sistema que mejora sus recomendaciones según lo que aprende del estudiante.</h3>
+            <p>Responde preguntas, detecta tus temas con mayor dificultad y adapta tu ruta de estudio. Además, visualiza cómo trabajan los árboles BST, AVL y Rojo-Negro.</p>
+            <div class="hero-tags"><span>Aprendizaje adaptativo</span><span>Árboles no lineales</span><span>DFS y BFS</span></div>
+          </div>
+          <div class="hero-art">
+            <div class="orb o1"></div><div class="orb o2"></div>
+            <div class="student-card">
+              <div class="head"><div class="mini-avatar">◉</div><div><h4>Perfil de aprendizaje</h4><p>Recomendación actual</p></div></div>
+              <div class="bars"><div class="bar"><span style="width:82%"></span></div><div class="bar"><span style="width:52%"></span></div><div class="bar"><span style="width:68%"></span></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card"><div class="stat-row"><div class="stat-icon">✎</div><span class="pill" id="answeredPill">0 respondidas</span></div><small>Preguntas respondidas</small><strong id="answeredStat">0</strong><div class="progress-track"><span id="answeredBar" style="width:0%"></span></div></div>
+          <div class="stat-card"><div class="stat-row"><div class="stat-icon">✓</div><span class="pill" id="accuracyPill">0%</span></div><small>Precisión actual</small><strong id="accuracyStat">0%</strong><div class="progress-track"><span id="accuracyBar" style="width:0%;background:var(--teal)"></span></div></div>
+          <div class="stat-card"><div class="stat-row"><div class="stat-icon">⌘</div><span class="pill">3 estructuras</span></div><small>Laboratorio</small><strong>BST · AVL · RN</strong><div class="progress-track"><span style="width:100%;background:var(--purple)"></span></div></div>
+          <div class="stat-card"><div class="stat-row"><div class="stat-icon">↗</div><span class="pill">Adaptativa</span></div><small>Prioridad actual</small><strong id="priorityStat">Listas</strong><div class="progress-track"><span id="priorityBar" style="width:68%;background:var(--orange)"></span></div></div>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel recommendation">
+            <h4>Recomendación inteligente</h4>
+            <p id="recommendationText">El sistema todavía necesita respuestas para detectar tus dificultades. Empieza con el mini quiz.</p>
+            <div class="rec-box"><div class="rec-badge">✦</div><div><small>Próximo paso sugerido</small><b id="nextStep">Responde una pregunta para activar el análisis.</b></div></div>
+          </article>
+          <article class="panel">
+            <div class="section-head" style="margin:0 0 13px"><div><h3>Ruta de estudio</h3><p>Una secuencia que cambia con tu rendimiento.</p></div></div>
+            <div class="path-list">
+              <div class="path-step"><div class="num">1</div><div><b>Variables</b></div><span>Base</span></div>
+              <div class="path-step"><div class="num">2</div><div><b>Condicionales</b></div><span>Base</span></div>
+              <div class="path-step"><div class="num">3</div><div><b id="routeFocus">Listas</b></div><span id="routeStatus">Refuerzo</span></div>
+              <div class="path-step"><div class="num">4</div><div><b>Diccionarios</b></div><span>Siguiente</span></div>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-head"><div><h3>Temas detectados</h3><p>La prioridad aumenta cuando hay más errores.</p></div><button class="pill" onclick="openView('quiz')">Ir al quiz →</button></div>
+        <div class="topic-row" id="topicCards"></div>
+      </section>
+
+      <section id="quiz" class="view">
+        <div class="section-head" style="margin-top:0"><div><h3>Mini quiz adaptativo</h3><p>El sistema registra tu resultado y recalcula la recomendación.</p></div><button class="ghost-btn" id="restartQuiz">Reiniciar demo</button></div>
+        <div class="quiz-layout">
+          <article class="quiz-card">
+            <div class="question-meta"><span class="tag" id="questionTopic">Listas</span><span class="q-count" id="qCount">Pregunta 1 de 6</span></div>
+            <h3>Comprueba tu aprendizaje</h3>
+            <p class="intro">Elige una respuesta. Luego observa cómo cambia el análisis del sistema.</p>
+            <div id="questionText" class="question"></div>
+            <div id="answers" class="answers"></div>
+            <div class="quiz-actions"><span id="feedback" class="feedback"></span><button id="nextQuestion" class="primary-btn" disabled>Siguiente pregunta →</button></div>
+          </article>
+          <div class="side-stack">
+            <article class="mini-panel">
+              <h4>Progreso por tema</h4>
+              <div id="topicProgress" class="topic-progress"></div>
+            </article>
+            <article class="mini-panel">
+              <h4>Cómo “aprende” EduAdapt</h4>
+              <div class="logic-steps">
+                <div class="logic-step"><i>1</i>Registra tu respuesta como acierto o error.</div>
+                <div class="logic-step"><i>2</i>Actualiza el puntaje del tema.</div>
+                <div class="logic-step"><i>3</i>Detecta qué tema necesita más refuerzo.</div>
+                <div class="logic-step"><i>4</i>Recomienda una ruta de estudio distinta.</div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="arboles" class="view">
+        <div class="section-head" style="margin-top:0"><div><h3>Banco de preguntas y laboratorio de árboles</h3><p>Los números de los nodos son ID reales del banco de preguntas de EduAdapt.</p></div><span class="pill">Relación visual</span></div>
+
+        <article class="catalog-panel">
+          <div class="catalog-head">
+            <div><h4>Banco de preguntas</h4><p>Cada pregunta recibe un ID único. Ese mismo ID es el que aparece en el árbol para poder ordenar, buscar y recorrer los registros.</p></div>
+            <span class="pill">12 preguntas registradas</span>
+          </div>
+          <div class="catalog-table-wrap">
+            <table class="catalog-table">
+              <thead><tr><th>ID</th><th>Tema</th><th>Pregunta / contenido</th><th>Dificultad</th><th>Estado</th></tr></thead>
+              <tbody id="questionTable"></tbody>
+            </table>
+          </div>
+          <p class="catalog-note"><b>Ejemplo:</b> el nodo <b>50</b> representa la pregunta “Tipos de datos” del tema Variables. No es una nota: es el código único usado para identificar ese registro.</p>
+        </article>
+
+        <div class="tree-toolbar">
+          <button class="tree-tab active" data-tree="bst">Árbol BST</button>
+          <button class="tree-tab" data-tree="avl">Árbol AVL</button>
+          <button class="tree-tab redblack" data-tree="rn">Árbol Rojo-Negro</button>
+        </div>
+        <div class="tree-grid">
+          <article class="tree-card">
+            <div class="tree-title"><div><h3 id="treeHeading">Árbol Binario de Búsqueda (BST)</h3><p id="treeDescription">Ordena códigos de preguntas. Los valores menores van a la izquierda y los mayores a la derecha.</p></div><span class="tree-meta" id="treeMeta">Búsqueda ordenada</span></div>
+            <div class="tree-search">
+              <label for="treeSearchInput">Buscar una pregunta por ID:</label>
+              <input id="treeSearchInput" type="number" placeholder="Ej. 70" min="1" />
+              <button id="searchTreeBtn" class="ghost-btn">Mostrar ruta</button>
+            </div>
+            <div id="treeCanvas" class="svg-wrap"></div>
+            <div id="legend" class="legend"></div>
+            <div id="nodeDetail" class="tree-node-detail">Selecciona un nodo o busca un ID para conocer qué pregunta representa.</div>
+            <div class="traversal-box"><b id="traversalTitle">DFS en orden — salida ordenada</b><div id="sequence" class="sequence"><span style="color:var(--muted);font-size:12px">Pulsa un recorrido para animar los nodos.</span></div></div>
+          </article>
+          <aside class="tree-side">
+            <article class="mini-panel">
+              <h4 id="featureHeading">¿Qué aporta el BST?</h4>
+              <div id="featureList" class="feature-list"></div>
+            </article>
+            <article class="callout"><h4 id="calloutHeading">Uso en EduAdapt</h4><p id="calloutText">Sirve para buscar una pregunta por su código sin revisar todas las preguntas una por una.</p></article>
+            <div class="tree-actions"><button id="dfsBtn" class="primary-btn">Animar DFS</button><button id="bfsBtn" class="ghost-btn">Animar BFS</button><button id="resetTreeBtn" class="ghost-btn">Reiniciar</button></div>
+          </aside>
+        </div>
+      </section>
+
+      <section id="proyecto" class="view">
+        <div class="section-head" style="margin-top:0"><div><h3>¿Cómo funciona el proyecto?</h3><p>Una explicación sencilla para presentar el sistema.</p></div></div>
+        <div class="about-grid">
+          <article class="panel about-card">
+            <h3>Flujo del sistema</h3>
+            <p>EduAdapt no afirma ser una inteligencia artificial avanzada. Es un <b>sistema de recomendación adaptativa</b>: mejora sus sugerencias conforme recibe más respuestas del estudiante.</p>
+            <div class="flow">
+              <div class="flow-item"><div class="flow-icon">✎</div>Responder</div><div class="arrow">→</div><div class="flow-item"><div class="flow-icon">⌁</div>Analizar</div><div class="arrow">→</div><div class="flow-item"><div class="flow-icon">⌘</div>Priorizar</div><div class="arrow">→</div><div class="flow-item"><div class="flow-icon">↗</div>Recomendar</div>
+            </div>
+          </article>
+          <article class="panel about-card">
+            <h3>Cómo se relaciona con árboles</h3>
+            <p>El proyecto usa cada estructura para un propósito claro dentro de la plataforma.</p>
+            <div class="feature-list" style="margin-top:16px">
+              <div><span class="check">✓</span><span><b>BST:</b> busca preguntas o estudiantes por código.</span></div>
+              <div><span class="check">✓</span><span><b>AVL:</b> mantiene equilibrada la prioridad de refuerzo.</span></div>
+              <div><span class="check">✓</span><span><b>Rojo-Negro:</b> maneja muchos cambios de historial.</span></div>
+              <div><span class="check">✓</span><span><b>DFS/BFS:</b> generan rutas y visualizan la estructura.</span></div>
+            </div>
+          </article>
+          <article class="panel about-card" style="grid-column:1/-1">
+            <h3>Lógica principal de adaptación</h3>
+            <div class="code-block"><span class="com"># Idea central del sistema</span>
+<span class="key">si</span> el estudiante falla una pregunta:
+    errores[tema] += <span class="val">1</span>
+<span class="key">si no</span>:
+    aciertos[tema] += <span class="val">1</span>
+
+prioridad = tema con más errores
+recomendación = <span class="val">"Practicar " + prioridad</span></div>
+          </article>
+        </div>
+      </section>
+    </main>
+  </div>
+
+<script>
+  const topics = {
+    "Variables": { correct:0, wrong:0, color:"#2563eb" },
+    "Condicionales": { correct:0, wrong:0, color:"#0f9d8a" },
+    "Listas": { correct:0, wrong:0, color:"#f59e0b" },
+    "Diccionarios": { correct:0, wrong:0, color:"#7c3aed" }
+  };
+
+  const questions = [
+    {topic:"Variables", question:"¿Qué representa una variable en Python?", answers:["Un espacio para guardar un dato","Un árbol binario","Una página web","Un error del programa"], correct:0},
+    {topic:"Condicionales", question:"¿Qué estructura permite tomar decisiones según una condición?", answers:["for","if / else","print","input"], correct:1},
+    {topic:"Listas", question:"¿Cuál es la forma correcta de crear una lista en Python?", answers:["{1, 2, 3}","(1, 2, 3)","[1, 2, 3]","<1, 2, 3>"], correct:2},
+    {topic:"Listas", question:"¿Qué método agrega un elemento al final de una lista?", answers:["append()","push()","add_end()","insert_last()"], correct:0},
+    {topic:"Diccionarios", question:"¿Qué estructura guarda datos con pares clave : valor?", answers:["Lista","Diccionario","Variable","Bucle"], correct:1},
+    {topic:"Condicionales", question:"¿Cuál operador compara si dos valores son iguales?", answers:["=","==","!=","//"], correct:1}
+  ];
+
+  let currentQuestion = 0;
+  let answered = 0;
+  let correctAnswers = 0;
+  let locked = false;
+  let activeTree = "bst";
+  let animationTimer = null;
+
+  const $ = sel => document.querySelector(sel);
+  const $$ = sel => [...document.querySelectorAll(sel)];
+
+  function openView(view){
+    $$(".view").forEach(v => v.classList.remove("active"));
+    $$(".nav button").forEach(b => b.classList.toggle("active", b.dataset.view === view));
+    $("#"+view).classList.add("active");
+    window.scrollTo({top:0, behavior:"smooth"});
+  }
+
+  $$(".nav button").forEach(btn=>btn.addEventListener("click",()=>openView(btn.dataset.view)));
+
+  function getPriority(){
+    return Object.entries(topics).sort((a,b)=>{
+      const scoreA = a[1].wrong * 3 - a[1].correct;
+      const scoreB = b[1].wrong * 3 - b[1].correct;
+      return scoreB - scoreA;
+    })[0][0];
+  }
+
+  function getAccuracy(){
+    return answered ? Math.round((correctAnswers / answered) * 100) : 0;
+  }
+
+  function renderDashboard(){
+    const priority = getPriority();
+    const priorityData = topics[priority];
+    const accuracy = getAccuracy();
+    $("#answeredStat").textContent = answered;
+    $("#answeredPill").textContent = `${answered} respondida${answered===1?"":"s"}`;
+    $("#answeredBar").style.width = `${Math.min(answered/6*100,100)}%`;
+    $("#accuracyStat").textContent = `${accuracy}%`;
+    $("#accuracyPill").textContent = `${accuracy}%`;
+    $("#accuracyBar").style.width = `${accuracy}%`;
+    $("#priorityStat").textContent = priority;
+    const pPercent = Math.min(100, 42 + priorityData.wrong*16);
+    $("#priorityBar").style.width = `${pPercent}%`;
+    $("#routeFocus").textContent = priority;
+    $("#routeStatus").textContent = priorityData.wrong > 0 ? "Refuerzo" : "Base";
+
+    let text, step;
+    if(!answered){
+      text = "El sistema todavía necesita respuestas para detectar tus dificultades. Empieza con el mini quiz.";
+      step = "Responde una pregunta para activar el análisis.";
+    }else if(priorityData.wrong > priorityData.correct){
+      text = `EduAdapt detectó que ${priority} requiere refuerzo. Tus errores pesan más que tus aciertos, así que la plataforma ajustó tu ruta.`;
+      step = `Practica ejercicios básicos de ${priority} antes de avanzar.`;
+    }else{
+      text = `Tu rendimiento es estable. Por ahora, ${priority} es el tema con mayor prioridad relativa y se mantendrá en seguimiento.`;
+      step = `Completa más preguntas para afinar la recomendación.`;
+    }
+    $("#recommendationText").textContent = text;
+    $("#nextStep").textContent = step;
+
+    const order = Object.entries(topics).sort((a,b)=>(b[1].wrong-b[1].correct)-(a[1].wrong-a[1].correct));
+    $("#topicCards").innerHTML = order.slice(0,3).map(([name,data], idx)=>{
+      const total = data.correct+data.wrong;
+      const level = total===0 ? "Sin datos" : data.wrong>data.correct ? "Refuerzo alto" : data.wrong ? "En seguimiento" : "Buen inicio";
+      const cls = total===0 ? "medium" : data.wrong>data.correct ? "high" : "ok";
+      return `<article class="topic-card"><div class="top"><span class="status ${cls}">${level}</span><span style="color:${data.color};font-size:17px">●</span></div><h4>${name}</h4><p>${data.correct} aciertos · ${data.wrong} errores</p><div class="progress-track"><span style="width:${total?Math.max(16,(data.correct/total)*100):18}%;background:${data.color}"></span></div></article>`;
+    }).join("");
+    renderTopicProgress();
+  }
+
+  function renderTopicProgress(){
+    $("#topicProgress").innerHTML = Object.entries(topics).map(([name,data])=>{
+      const total=data.correct+data.wrong;
+      const percent=total?Math.round(data.correct/total*100):0;
+      return `<div class="topic-line"><span>${name}</span><b>${percent}%</b><small>${data.correct} aciertos · ${data.wrong} errores</small><div class="mini-track"><span style="width:${percent}%;background:${data.color}"></span></div></div>`;
+    }).join("");
+  }
+
+  function renderQuestion(){
+    locked = false;
+    const q = questions[currentQuestion];
+    $("#questionTopic").textContent = q.topic;
+    $("#qCount").textContent = `Pregunta ${currentQuestion+1} de ${questions.length}`;
+    $("#questionText").textContent = q.question;
+    $("#feedback").textContent = "";
+    $("#feedback").className = "feedback";
+    $("#nextQuestion").disabled = true;
+    $("#nextQuestion").textContent = currentQuestion === questions.length-1 ? "Ver resultado" : "Siguiente pregunta →";
+    $("#answers").innerHTML = q.answers.map((a,i)=>`<button class="answer" data-index="${i}"><b>${String.fromCharCode(65+i)}.</b> ${a}</button>`).join("");
+    $$("#answers .answer").forEach(btn=>btn.addEventListener("click",()=>answerQuestion(Number(btn.dataset.index))));
+  }
+
+  function answerQuestion(index){
+    if(locked) return;
+    locked = true;
+    const q = questions[currentQuestion];
+    const isCorrect = index === q.correct;
+    answered++;
+    topics[q.topic][isCorrect ? "correct" : "wrong"]++;
+    if(isCorrect) correctAnswers++;
+
+    $$("#answers .answer").forEach(btn=>{
+      const i=Number(btn.dataset.index);
+      btn.disabled=true;
+      if(i===q.correct) btn.classList.add("correct");
+      if(i===index && !isCorrect) btn.classList.add("wrong");
+    });
+    $("#feedback").textContent = isCorrect ? "¡Correcto! El sistema registró un acierto." : `No es correcto. El sistema marcó ${q.topic} como posible tema de refuerzo.`;
+    $("#feedback").classList.add(isCorrect ? "good":"bad");
+    $("#nextQuestion").disabled=false;
+    renderDashboard();
+  }
+
+  $("#nextQuestion").addEventListener("click",()=>{
+    if(currentQuestion < questions.length-1){
+      currentQuestion++;
+      renderQuestion();
+    }else{
+      openView("inicio");
+      $("#recommendationText").textContent = `Quiz terminado. EduAdapt detectó que ${getPriority()} es el tema que requiere mayor atención según tus respuestas.`;
+    }
+  });
+
+  $("#restartQuiz").addEventListener("click",()=>{
+    Object.values(topics).forEach(t=>{t.correct=0;t.wrong=0});
+    currentQuestion=0;answered=0;correctAnswers=0;
+    renderQuestion();renderDashboard();
+  });
+
+
+  // Banco de preguntas: cada número de los árboles representa un ID real.
+  const questionCatalog = {
+    "50": {topic:"Variables", content:"Tipos de datos", difficulty:"Básico"},
+    "25": {topic:"Condicionales", content:"Decisiones con if / else", difficulty:"Básico"},
+    "75": {topic:"Listas", content:"Agregar elementos con append()", difficulty:"Intermedio"},
+    "10": {topic:"Variables", content:"Entrada y salida de datos", difficulty:"Básico"},
+    "35": {topic:"Condicionales", content:"Operadores de comparación", difficulty:"Básico"},
+    "60": {topic:"Listas", content:"Acceso por índice", difficulty:"Básico"},
+    "90": {topic:"Diccionarios", content:"Pares clave : valor", difficulty:"Intermedio"},
+    "5": {topic:"Variables", content:"Nombres de variables", difficulty:"Básico"},
+    "18": {topic:"Variables", content:"Conversión de datos", difficulty:"Intermedio"},
+    "40": {topic:"Condicionales", content:"Condicionales anidados", difficulty:"Intermedio"},
+    "70": {topic:"Listas", content:"Longitud y recorrido", difficulty:"Intermedio"},
+    "85": {topic:"Diccionarios", content:"Acceso por clave", difficulty:"Intermedio"}
+  };
+
+  const catalogOrder = ["50","25","75","10","35","60","90","5","18","40","70","85"];
+
+  const treeData = {
+    bst:{
+      heading:"Árbol Binario de Búsqueda (BST)",
+      desc:"Cada nodo es el ID de una pregunta del banco. Los ID menores van a la izquierda y los mayores a la derecha.",
+      meta:"IDs ordenados",
+      features:["Ordena cada pregunta por su ID único.","Busca un registro sin recorrer toda la tabla.","Es simple de implementar y explicar.","Puede desbalancearse si los ID llegan en un mal orden."],
+      calloutTitle:"Uso en EduAdapt",
+      callout:"Permite buscar una pregunta por su ID. Por ejemplo, el ID 70 representa “Longitud y recorrido” del tema Listas.",
+      nodes:[
+        {id:"50",x:350,y:38,label:"50"},{id:"25",x:205,y:120,label:"25"},{id:"75",x:495,y:120,label:"75"},
+        {id:"10",x:118,y:202,label:"10"},{id:"35",x:285,y:202,label:"35"},{id:"60",x:418,y:202,label:"60"},{id:"90",x:584,y:202,label:"90"},
+        {id:"5",x:68,y:280,label:"5"},{id:"18",x:168,y:280,label:"18"},{id:"40",x:320,y:280,label:"40"},{id:"70",x:452,y:280,label:"70"},{id:"85",x:548,y:280,label:"85"}
+      ],
+      edges:[["50","25"],["50","75"],["25","10"],["25","35"],["75","60"],["75","90"],["10","5"],["10","18"],["35","40"],["60","70"],["90","85"]],
+      dfs:["5","10","18","25","35","40","50","60","70","75","85","90"],
+      bfs:["50","25","75","10","35","60","90","5","18","40","70","85"],
+      legend:[["normal","ID de pregunta"],["gold","Nodo durante recorrido"]]
+    },
+    avl:{
+      heading:"Árbol AVL",
+      desc:"Usa los mismos ID del banco, pero aplica rotaciones para mantener una altura equilibrada.",
+      meta:"Autoequilibrado",
+      features:["Mantiene la altura del árbol controlada.","Evita búsquedas lentas por desbalance.","Hace rotaciones cuando una rama crece demasiado.","Es útil si se registran muchas preguntas nuevas."],
+      calloutTitle:"Ejemplo con los ID",
+      callout:"Si se insertan los ID 75, 50 y 25, se forma un desbalance izquierda-izquierda. El AVL rota y deja el ID 50 como raíz.",
+      nodes:[
+        {id:"50",x:350,y:46,label:"50"},{id:"25",x:205,y:136,label:"25"},{id:"75",x:495,y:136,label:"75"},
+        {id:"10",x:120,y:242,label:"10"},{id:"35",x:285,y:242,label:"35"},{id:"60",x:416,y:242,label:"60"},{id:"90",x:580,y:242,label:"90"}
+      ],
+      edges:[["50","25"],["50","75"],["25","10"],["25","35"],["75","60"],["75","90"]],
+      dfs:["10","25","35","50","60","75","90"],
+      bfs:["50","25","75","10","35","60","90"],
+      legend:[["normal","ID equilibrado"],["gold","Nodo durante recorrido"]]
+    },
+    rn:{
+      heading:"Árbol Rojo-Negro",
+      desc:"También organiza los ID de preguntas, pero usa colores y reglas para conservar un equilibrio flexible.",
+      meta:"Colores + rotaciones",
+      features:["Los nodos se marcan como rojos o negros.","Las reglas de color evitan ramas demasiado largas.","Puede recolorear y rotar cuando se insertan datos.","Funciona bien con muchas actualizaciones."],
+      calloutTitle:"Uso en EduAdapt",
+      callout:"Puede manejar el historial de intentos o el banco de preguntas cuando se agregan, modifican o eliminan registros con frecuencia.",
+      nodes:[
+        {id:"50",x:350,y:46,label:"50",color:"black"},{id:"25",x:205,y:136,label:"25",color:"black"},{id:"75",x:495,y:136,label:"75",color:"black"},
+        {id:"10",x:120,y:242,label:"10",color:"red"},{id:"35",x:285,y:242,label:"35",color:"red"},{id:"60",x:416,y:242,label:"60",color:"red"},{id:"90",x:580,y:242,label:"90",color:"red"}
+      ],
+      edges:[["50","25"],["50","75"],["25","10"],["25","35"],["75","60"],["75","90"]],
+      dfs:["10","25","35","50","60","75","90"],
+      bfs:["50","25","75","10","35","60","90"],
+      legend:[["black","Nodo negro"],["red","Nodo rojo"],["gold","Nodo seleccionado"]]
+    }
+  };
+
+  function renderQuestionTable(){
+    const tbody = $("#questionTable");
+    if(!tbody) return;
+    tbody.innerHTML = catalogOrder.map(id => {
+      const item = questionCatalog[id];
+      const level = item.difficulty === "Intermedio" ? "inter" : item.difficulty === "Avanzado" ? "advanced" : "";
+      return `<tr data-id="${id}" title="Ver el ID ${id} en el árbol"><td class="catalog-id">${id}</td><td><b>${item.topic}</b></td><td>${item.content}</td><td><span class="difficulty ${level}">${item.difficulty}</span></td><td><span style="color:#0a8b77;font-weight:800">Activo</span></td></tr>`;
+    }).join("");
+
+    $$("#questionTable tr").forEach(row => row.addEventListener("click", () => {
+      const id = row.dataset.id;
+      if(!treeData[activeTree].nodes.some(n => n.id === id)){
+        chooseTree("bst");
+      }
+      showNodeDetail(id, [id]);
+    }));
+  }
+
+  function svgForTree(data, highlighted=[]){
+    const node = id => data.nodes.find(n=>n.id===id);
+    const hs = new Set(highlighted);
+    const svgEdges = data.edges.map(([a,b])=>{
+      const A=node(a),B=node(b);
+      const active=hs.has(a)&&hs.has(b);
+      return `<line class="edge ${active?'active':''}" x1="${A.x}" y1="${A.y+25}" x2="${B.x}" y2="${B.y-25}"></line>`;
+    }).join("");
+    const svgNodes=data.nodes.map(n=>`<g class="node ${n.color||''} ${hs.has(n.id)?'active':''}" data-id="${n.id}" aria-label="ID ${n.id}: ${questionCatalog[n.id]?.content || 'registro'}"><circle cx="${n.x}" cy="${n.y}" r="28"></circle><text x="${n.x}" y="${n.y+1}">${n.label}</text></g>`).join("");
+    return `<svg class="tree-svg" viewBox="0 0 700 320" role="img" aria-label="${data.heading}">${svgEdges}${svgNodes}</svg>`;
+  }
+
+  function bindTreeNodes(){
+    $$("#treeCanvas .node").forEach(el => el.addEventListener("click", () => {
+      showNodeDetail(el.dataset.id, [el.dataset.id]);
+    }));
+  }
+
+  function showNodeDetail(id, highlighted=[id]){
+    const record = questionCatalog[id];
+    if(!record){
+      $("#nodeDetail").textContent = "Ese ID no está registrado en el banco de preguntas.";
+      return;
+    }
+    $("#nodeDetail").innerHTML = `<span class="id-mark">ID ${id}</span><span><b>${record.topic}:</b> ${record.content} <small>· dificultad ${record.difficulty}</small></span>`;
+    const data = treeData[activeTree];
+    if(data.nodes.some(n => n.id === id)){
+      $("#treeCanvas").innerHTML = svgForTree(data, highlighted);
+      bindTreeNodes();
+    }
+  }
+
+  function getSearchPath(data, target){
+    const root = data.nodes[0];
+    let current = root;
+    const path = [];
+    while(current){
+      path.push(current.id);
+      if(current.id === target) return path;
+      const children = data.edges
+        .filter(([from]) => from === current.id)
+        .map(([,to]) => data.nodes.find(n => n.id === to));
+      current = Number(target) < Number(current.id)
+        ? children.find(child => child && child.x < current.x)
+        : children.find(child => child && child.x > current.x);
+      if(!current) return null;
+    }
+    return null;
+  }
+
+  function searchTree(){
+    const input = $("#treeSearchInput");
+    const id = input.value.trim();
+    if(!id){
+      $("#nodeDetail").textContent = "Escribe un ID, por ejemplo 70 o 50.";
+      return;
+    }
+    if(!questionCatalog[id]){
+      $("#nodeDetail").textContent = `El ID ${id} no está registrado en el banco de preguntas.`;
+      return;
+    }
+    const data = treeData[activeTree];
+    let path = getSearchPath(data,id);
+    if(!path){
+      chooseTree("bst");
+      path = getSearchPath(treeData.bst,id);
+    }
+    $("#traversalTitle").textContent = `Ruta de búsqueda para el ID ${id}`;
+    $("#sequence").innerHTML = path.map((nodeId,index) => `<span class="seq-node ${index === path.length-1 ? 'bfs' : ''}">${nodeId} · ${questionCatalog[nodeId].topic}</span>`).join("");
+    showNodeDetail(id,path);
+  }
+
+  function renderTree(){
+    clearTimeout(animationTimer);
+    const data=treeData[activeTree];
+    $("#treeHeading").textContent=data.heading;
+    $("#treeDescription").textContent=data.desc;
+    $("#treeMeta").textContent=data.meta;
+    $("#treeCanvas").innerHTML=svgForTree(data);
+    $("#legend").innerHTML=data.legend.map(([type,label])=>`<span><i class="dot ${type==='normal'?'':type}"></i>${label}</span>`).join("");
+    $("#featureHeading").textContent=activeTree==="bst"?"¿Qué aporta el BST?":activeTree==="avl"?"¿Qué aporta el AVL?":"¿Qué aporta el Rojo-Negro?";
+    $("#featureList").innerHTML=data.features.map(f=>`<div><span class="check">✓</span><span>${f}</span></div>`).join("");
+    $("#calloutHeading").textContent=data.calloutTitle;
+    $("#calloutText").textContent=data.callout;
+    $("#traversalTitle").textContent="Elige DFS o BFS para ver el recorrido";
+    $("#sequence").innerHTML='<span style="color:var(--muted);font-size:12px">Pulsa un recorrido para animar los nodos.</span>';
+    $("#nodeDetail").textContent="Selecciona un nodo o busca un ID para conocer qué pregunta representa.";
+    bindTreeNodes();
+  }
+
+  function animateTraversal(kind){
+    clearTimeout(animationTimer);
+    const data=treeData[activeTree];
+    const seq=kind==="dfs"?data.dfs:data.bfs;
+    $("#traversalTitle").textContent=kind==="dfs" ? "DFS en orden — visita izquierda → raíz → derecha" : "BFS por niveles — visita de arriba hacia abajo";
+    $("#sequence").innerHTML="";
+    let i=0;
+    function step(){
+      if(i>0){
+        const prev=seq.slice(0,i);
+        $("#treeCanvas").innerHTML=svgForTree(data,prev);
+        bindTreeNodes();
+      }
+      if(i<seq.length){
+        const id = seq[i];
+        const span=document.createElement("span");
+        span.className=`seq-node ${kind==="bfs"?"bfs":activeTree==="rn"?"rn":""}`;
+        span.textContent=`${id} · ${questionCatalog[id]?.topic || "ID"}`;
+        $("#sequence").appendChild(span);
+        i++;
+        animationTimer=setTimeout(step,470);
+      }
+    }
+    step();
+  }
+
+  function chooseTree(key){
+    activeTree = key;
+    $$(".tree-tab").forEach(b => b.classList.toggle("active", b.dataset.tree === key));
+    renderTree();
+  }
+
+  $$(".tree-tab").forEach(btn=>btn.addEventListener("click",()=>chooseTree(btn.dataset.tree)));
+  $("#dfsBtn").addEventListener("click",()=>animateTraversal("dfs"));
+  $("#bfsBtn").addEventListener("click",()=>animateTraversal("bfs"));
+  $("#resetTreeBtn").addEventListener("click",renderTree);
+  $("#searchTreeBtn").addEventListener("click",searchTree);
+  $("#treeSearchInput").addEventListener("keydown",(event)=>{if(event.key==="Enter") searchTree();});
+
+  renderQuestion();
+  renderDashboard();
+  renderQuestionTable();
+  renderTree();
+</script>
+</body>
+</html>
